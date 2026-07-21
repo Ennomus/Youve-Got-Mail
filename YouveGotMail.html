@@ -129,6 +129,16 @@
     display: flex; align-items: center; justify-content: center; color: #000;
     cursor: pointer; -webkit-tap-highlight-color: transparent;
   }
+  .win98-btn.win98-close {
+    background: #e01b1b; color: #fff;
+    border-top: 2px solid #ff7a7a; border-left: 2px solid #ff7a7a;
+    border-right: 2px solid #7a0000; border-bottom: 2px solid #7a0000;
+  }
+  .win98-btn.win98-close:hover { background: #ff2d2d; }
+  .win98-btn.win98-close:active {
+    border-top: 2px solid #7a0000; border-left: 2px solid #7a0000;
+    border-right: 2px solid #ff7a7a; border-bottom: 2px solid #ff7a7a;
+  }
 
   /* ── AOL Connecting window ── */
   #win-aol .win98 { width: 340px; max-width: 92vw; }
@@ -277,8 +287,8 @@
   }
 
   @media (max-width: 600px) {
-    /* Hide desktop icons — they overlap the dialog on small screens */
-    #desktop-icons { display: none; }
+    /* Hide desktop icons only while a window is open on small screens */
+    body.window-open #desktop-icons { display: none; }
     .win-overlay { padding: 8px; }
     .win98-btn { width: 22px; height: 20px; font-size: 12px; }
     .email-body { padding: 16px; font-size: 12px; line-height: 1.8; }
@@ -288,9 +298,25 @@
     /* Hint text for mobile */
     .click-hint::after { content: ' (tap)'; }
   }
+
+  /* ── Embedded mode (shown inside the desktop Mail app) ── */
+  body.embed { background: #faf8f2; height: auto; overflow: auto; }
+  body.embed #desktop-icons,
+  body.embed #taskbar { display: none !important; }
+  body.embed .win-overlay {
+    position: static; height: auto; display: block; padding: 0;
+    opacity: 1 !important; visibility: visible !important; pointer-events: auto;
+  }
+  body.embed #win-aol,
+  body.embed #win-envelope { display: none !important; }
+  body.embed .win98 {
+    width: 100% !important; max-width: none !important; max-height: none !important;
+    box-shadow: none; border: none;
+  }
+  body.embed .win98-titlebar { display: none; }   /* Mail window has its own titlebar */
 </style>
 </head>
-<body>
+<body class="window-open">
 
 <!-- ── Always-visible desktop layer (matches desktop.html) ── -->
 <div id="desktop-icons">
@@ -298,18 +324,9 @@
     <div class="icon-img">&#128187;</div>
     <div class="icon-label">My Computer</div>
   </div>
-  <div class="desk-icon" onclick="location.href='YouveGotMail.html'">
+  <div class="desk-icon" onclick="location.href='desktop.html'">
     <div class="icon-img">&#128231;</div>
-    <div class="icon-label">You've Got Mail</div>
-    <div class="icon-date">Jun 12 &#127874;<br>Claire's Birthday</div>
-  </div>
-  <div class="desk-icon" onclick="location.href='mail-piece.html'">
-    <div class="icon-badge-wrap">
-      <span class="icon-span">&#128236;</span>
-      <span class="badge">1</span>
-    </div>
-    <div class="icon-label">New Mail!</div>
-    <div class="icon-date">A little piece<br>of me &#10084;&#65039;</div>
+    <div class="icon-label">Mail</div>
   </div>
   <div class="desk-icon" onclick="location.href='desktop.html'">
     <div class="icon-img">&#128203;</div>
@@ -323,7 +340,7 @@
 
 <div id="taskbar">
   <div class="tb-start">&#127759; Start</div>
-  <div class="tb-task" id="tb-mail">&#128140; You've Got Mail!</div>
+  <div class="tb-task" id="tb-mail" onclick="reopenMail()">&#128140; You've Got Mail!</div>
   <div class="tb-clock" id="tb-clock">12:00 PM</div>
 </div>
 
@@ -335,7 +352,7 @@
         <svg width="14" height="14" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#0000cc"/><text x="50" y="66" text-anchor="middle" font-family="Arial Black" font-size="44" font-weight="900" fill="#ffdd00">A</text></svg>
         America Online
       </div>
-      <div class="win98-btns"><div class="win98-btn">&#8211;</div><div class="win98-btn">&#9633;</div><div class="win98-btn" onclick="location.href='desktop.html'">&#10005;</div></div>
+      <div class="win98-btns"><div class="win98-btn">&#8211;</div><div class="win98-btn">&#9633;</div><div class="win98-btn win98-close" title="Close" onclick="closeToDesktop()">&#10005;</div></div>
     </div>
     <div class="aol-body">
       <div class="aol-logo-row">
@@ -360,7 +377,7 @@
   <div class="win98">
     <div class="win98-titlebar">
       <div class="win98-title">&#128140; You've Got Mail!</div>
-      <div class="win98-btns"><div class="win98-btn">&#8211;</div><div class="win98-btn">&#9633;</div><div class="win98-btn" onclick="location.href='desktop.html'">&#10005;</div></div>
+      <div class="win98-btns"><div class="win98-btn">&#8211;</div><div class="win98-btn">&#9633;</div><div class="win98-btn win98-close" title="Close" onclick="closeToDesktop()">&#10005;</div></div>
     </div>
     <div class="env-body">
       <div class="env-title">&#128140; You've Got Mail, Claire!</div>
@@ -386,7 +403,7 @@
   <div class="win98">
     <div class="win98-titlebar">
       <div class="win98-title">&#128140; You've Got Mail! New Message from Christopher</div>
-      <div class="win98-btns"><div class="win98-btn">&#8211;</div><div class="win98-btn">&#9633;</div><div class="win98-btn" onclick="location.href='desktop.html'">&#10005;</div></div>
+      <div class="win98-btns"><div class="win98-btn">&#8211;</div><div class="win98-btn">&#9633;</div><div class="win98-btn win98-close" title="Close" onclick="closeToDesktop()">&#10005;</div></div>
     </div>
     <div class="email-toolbar">&nbsp;&#128394;&nbsp;Reply &nbsp;&nbsp; &#9654;&nbsp;Forward &nbsp;&nbsp; &#128465;&nbsp;Delete &nbsp;&nbsp; &#9733;&nbsp;Keep</div>
     <div class="email-scroll">
@@ -476,6 +493,10 @@ feel so seen today.
 </div>
 
 <script>
+  // Embedded inside the desktop Mail app?
+  const EMBED = /[?&]embed/.test(location.search);
+  if (EMBED) document.body.classList.add('embed');
+
   // ── Clock ──
   function updateClock() {
     const now = new Date();
@@ -508,18 +529,50 @@ feel so seen today.
     { text: 'You\u2019ve got mail! \u2764\ufe0f', delay: 3400 },
   ];
   const statusEl = document.getElementById('status-text');
-  statuses.forEach(({ text, delay }) => setTimeout(() => { statusEl.textContent = text; }, delay));
 
-  setTimeout(() => {
+  // Skip the whole intro on repeat visits — go straight to the opened email
+  if (EMBED || localStorage.getItem('ygm-intro-seen')) {
+    document.getElementById('win-aol').classList.remove('active');
+    document.getElementById('win-email').classList.add('active');
     document.getElementById('tb-mail').classList.add('visible');
-    showWindow('win-aol', 'win-envelope');
-  }, 4400);
+  } else {
+    statuses.forEach(({ text, delay }) => setTimeout(() => { statusEl.textContent = text; }, delay));
+    setTimeout(() => {
+      document.getElementById('tb-mail').classList.add('visible');
+      showWindow('win-aol', 'win-envelope');
+    }, 4400);
+  }
 
   // ── Open email ──
   function openEmail() {
+    localStorage.setItem('ygm-intro-seen', '1');
     const flap = document.getElementById('env-flap');
     flap.style.transform = 'rotateX(-160deg)';
     setTimeout(() => showWindow('win-envelope', 'win-email'), 550);
+  }
+
+  // ── Close any window → reveal the desktop (works like a real desktop) ──
+  function closeToDesktop() {
+    document.querySelectorAll('.win-overlay').forEach(o => {
+      o.classList.remove('active');
+      o.style.opacity = '';
+      o.style.pointerEvents = '';
+    });
+    document.body.classList.remove('window-open');
+  }
+
+  // ── Re-open the mail from the taskbar ──
+  function reopenMail() {
+    localStorage.setItem('ygm-intro-seen', '1');
+    document.body.classList.add('window-open');
+    document.querySelectorAll('.win-overlay').forEach(o => {
+      o.classList.remove('active');
+      o.style.opacity = '';
+      o.style.pointerEvents = '';
+    });
+    const email = document.getElementById('win-email');
+    email.classList.add('active');
+    document.getElementById('tb-mail').classList.add('visible');
   }
 </script>
 </body>

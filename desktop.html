@@ -17,27 +17,42 @@
     user-select: none;
   }
 
-  /* ── Boot Screen ── */
+  /* ── Boot Screen (Windows 26) ── */
   #boot-screen {
     position: fixed; top: 0; left: 0; width: 100%; height: 100%;
     background: #000; z-index: 9999;
     display: flex; flex-direction: column; align-items: center; justify-content: center;
     transition: opacity 0.9s ease;
   }
-  .boot-logo { text-align: center; margin-bottom: 30px; }
-  .boot-win  { color: #fff; font-size: 28px; font-weight: bold; letter-spacing: 3px; }
-  .boot-98   { color: #1084d0; }
-  .boot-tag  { color: #666; font-size: 11px; margin-top: 4px; letter-spacing: 2px; }
+  .boot-flag {
+    display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+    gap: 5px; width: 96px; height: 96px; margin-bottom: 22px;
+    transform: perspective(300px) rotateY(-14deg);
+  }
+  .boot-pane { border-radius: 3px 8px 3px 8px; box-shadow: 0 2px 6px rgba(0,0,0,.5); }
+  .boot-pane.red    { background: #ff3d1f; }
+  .boot-pane.green  { background: #37d13b; }
+  .boot-pane.blue   { background: #1897ff; }
+  .boot-pane.yellow { background: #ffce1f; }
+  .boot-logo { text-align: center; margin-bottom: 34px; }
+  .boot-win  { color: #fff; font-size: 34px; font-weight: 300; letter-spacing: 1px; font-family: 'Segoe UI', Arial, sans-serif; }
+  .boot-win b { font-weight: 800; }
+  .boot-26   { color: #1897ff; font-weight: 800; }
+  .boot-tag  { color: #888; font-size: 11px; margin-top: 6px; letter-spacing: 3px; }
   .boot-bar-wrap {
-    width: 220px; height: 14px;
-    background: #1a1a1a; border: 1px solid #444; overflow: hidden; margin-bottom: 12px;
+    width: 240px; height: 16px; border-radius: 8px;
+    background: #16233a; border: 1px solid #2a3d5c; overflow: hidden; margin-bottom: 14px;
+    position: relative;
   }
   .boot-bar-fill {
-    height: 100%;
-    background: repeating-linear-gradient(90deg, #000080 0px, #000080 8px, #1084d0 8px, #1084d0 16px);
-    width: 0%; transition: width 2.4s ease;
+    position: absolute; top: 0; left: -40%;
+    height: 100%; width: 40%; border-radius: 8px;
+    background: linear-gradient(90deg, rgba(24,151,255,0) 0%, #1897ff 50%, rgba(24,151,255,0) 100%);
+    animation: bootSlide 1.4s linear infinite;
   }
-  .boot-status { color: #555; font-size: 11px; font-family: 'Courier New', monospace; }
+  @keyframes bootSlide { 0%{left:-40%} 100%{left:100%} }
+  .boot-status { color: #667; font-size: 11px; font-family: 'Segoe UI', Arial, sans-serif; letter-spacing: 1px; }
+  .boot-corp { position: absolute; bottom: 28px; color: #555; font-size: 12px; letter-spacing: 2px; font-family: 'Segoe UI', Arial, sans-serif; }
 
   /* ── Desktop Icons ── */
   #desktop {
@@ -115,6 +130,7 @@
   .win98-titlebar {
     background: linear-gradient(90deg, #000080, #1084d0);
     padding: 4px 6px; display: flex; align-items: center; justify-content: space-between;
+    cursor: move; touch-action: none; -webkit-user-select: none; user-select: none;
   }
   .win98-title { color: #fff; font-size: 12px; font-weight: bold; display: flex; align-items: center; gap: 6px; }
   .win98-btns  { display: flex; gap: 2px; }
@@ -126,16 +142,27 @@
     display: flex; align-items: center; justify-content: center;
     color: #000; cursor: pointer;
   }
+  .win98-btn.win98-close {
+    background: #e01b1b; color: #fff;
+    border-top: 2px solid #ff7a7a; border-left: 2px solid #ff7a7a;
+    border-right: 2px solid #7a0000; border-bottom: 2px solid #7a0000;
+  }
+  .win98-btn.win98-close:hover { background: #ff2d2d; }
+  .win98-btn.win98-close:active {
+    border-top: 2px solid #7a0000; border-left: 2px solid #7a0000;
+    border-right: 2px solid #ff7a7a; border-bottom: 2px solid #ff7a7a;
+  }
 
-  /* ── Overlay windows ── */
+  /* ── Floating windows (each window is independently draggable) ── */
   .win-overlay {
     position: fixed; top: 0; left: 0; width: 100%;
     height: calc(100vh - 32px); height: calc(100dvh - 32px);
     display: flex; align-items: center; justify-content: center;
-    padding: 12px; opacity: 0; pointer-events: none;
-    transition: opacity 0.2s ease; z-index: 10;
+    padding: 12px; opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity 0.15s ease; z-index: 10;
   }
-  .win-overlay.active { opacity: 1; pointer-events: all; }
+  .win-overlay.active { opacity: 1; visibility: visible; }
+  .win-overlay.active .win98 { pointer-events: auto; }
 
   /* Notepad */
   #win-notepad .win98 { width: min(500px, 95vw); }
@@ -145,17 +172,51 @@
   }
   .np-menu span { cursor: pointer; padding: 1px 5px; }
   .np-menu span:hover { background: #000080; color: #fff; }
+  .np-toolbar {
+    display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+    background: #c0c0c0; border-bottom: 2px solid #808080; padding: 5px 6px;
+  }
+  .np-select {
+    flex: 1; min-width: 120px; font-size: 11px; font-family: 'Arial', sans-serif;
+    border-top: 2px solid #808080; border-left: 2px solid #808080;
+    border-right: 2px solid #fff; border-bottom: 2px solid #fff;
+    padding: 2px 4px; background: #fff; color: #000; outline: none;
+  }
+  .np-btn {
+    background: #c0c0c0;
+    border-top: 2px solid #fff; border-left: 2px solid #fff;
+    border-right: 2px solid #444; border-bottom: 2px solid #444;
+    padding: 3px 9px; font-size: 11px; font-weight: bold; color: #000; cursor: pointer;
+    white-space: nowrap; -webkit-tap-highlight-color: transparent;
+  }
+  .np-btn:active {
+    border-top: 2px solid #444; border-left: 2px solid #444;
+    border-right: 2px solid #fff; border-bottom: 2px solid #fff;
+  }
+  .np-btn.np-del { color: #a00000; }
   .np-inner {
     border-top: 2px solid #808080; border-left: 2px solid #808080;
     border-right: 2px solid #fff; border-bottom: 2px solid #fff;
   }
   .np-inner textarea {
-    width: 100%; min-height: 260px; max-height: 55vh;
+    width: 100%; min-height: 220px; max-height: 48vh;
     font-family: 'Courier New', monospace; font-size: 13px;
     border: none; outline: none; resize: vertical;
     padding: 6px 8px; background: #fff; color: #000; line-height: 1.6; display: block;
   }
-  .np-bar { background: #c0c0c0; border-top: 1px solid #808080; padding: 2px 8px; font-size: 10px; color: #555; }
+  .np-author {
+    display: flex; align-items: center; gap: 6px;
+    background: #c0c0c0; border-top: 1px solid #808080;
+    padding: 5px 8px; font-size: 11px; color: #000;
+  }
+  .np-author label { font-weight: bold; }
+  .np-author input {
+    flex: 1; font-family: 'Courier New', monospace; font-size: 13px;
+    border-top: 2px solid #808080; border-left: 2px solid #808080;
+    border-right: 2px solid #fff; border-bottom: 2px solid #fff;
+    padding: 3px 6px; background: #fff; color: #000; outline: none; min-width: 0;
+  }
+  .np-bar { background: #c0c0c0; border-top: 1px solid #808080; padding: 3px 8px; font-size: 10px; color: #555; line-height: 1.5; }
 
   /* My Computer */
   #win-mycomp .win98 { width: min(300px, 95vw); }
@@ -169,6 +230,60 @@
   .icon-badge-wrap .icon-span { font-size: 30px; filter: drop-shadow(1px 1px 0 rgba(0,0,0,.5)); }
   .mc-inbox { color: #880000; font-weight: bold; }
 
+  /* ── Mail app ── */
+  #win-mail .win98 {
+    width: min(1000px, 96vw);
+    height: calc(100dvh - 52px);
+    max-height: calc(100dvh - 52px);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  /* Maximized — fill the whole desktop above the taskbar */
+  #win-mail .win98.maximized {
+    position: fixed !important;
+    top: 0 !important; left: 0 !important; margin: 0 !important;
+    width: 100vw !important; height: calc(100dvh - 32px) !important;
+    max-height: calc(100dvh - 32px) !important;
+  }
+  .mail-toolbar {
+    background: #c0c0c0; border-top: 2px solid #fff; border-bottom: 2px solid #808080;
+    padding: 4px 8px; font-size: 12px; color: #000;
+    display: flex; align-items: center; gap: 10px; flex-shrink: 0;
+  }
+  .mail-back {
+    cursor: pointer; color: #000080; font-weight: bold; display: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mail-back.show { display: inline; }
+  .mail-loc { color: #333; }
+  .mail-body { background: #fff; flex: 1; overflow: hidden; display: flex; min-height: 220px; }
+  .mail-inbox { width: 100%; overflow-y: auto; }
+  .mail-inbox.hide { display: none; }
+  .mail-inbox-head {
+    background: #e8e4d8; border-bottom: 2px solid #aaa;
+    padding: 8px 12px; font-size: 12px; color: #555; font-weight: bold;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .mail-row {
+    display: flex; align-items: center; gap: 10px;
+    padding: 11px 12px; border-bottom: 1px solid #e2e2e2; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mail-row:hover { background: #eef3ff; }
+  .mail-row.read { background: #fafafa; }
+  .mail-dot { width: 9px; height: 9px; border-radius: 50%; background: #1084d0; flex-shrink: 0; }
+  .mail-row.read .mail-dot { background: transparent; border: 1px solid #ccc; }
+  .mail-row-icon { font-size: 24px; flex-shrink: 0; }
+  .mail-meta { flex: 1; min-width: 0; }
+  .mail-from { font-size: 12px; color: #000; font-weight: bold; }
+  .mail-subject {
+    font-size: 12px; color: #444; margin-top: 1px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .mail-date { font-size: 11px; color: #888; white-space: nowrap; align-self: flex-start; margin-top: 2px; }
+  .mail-frame { width: 100%; height: 100%; border: none; display: none; }
+  .mail-frame.show { display: block; }
+
   @media (max-width: 480px) {
     #desktop { gap: 10px; top: 10px; left: 10px; }
     .desk-icon { width: 66px; }
@@ -180,19 +295,28 @@
     .win98-btn { width: 22px; height: 20px; font-size: 12px; }
     .np-inner textarea { min-height: 200px; font-size: 16px; }
     .mc-body { font-size: 13px; }
+    #win-mail .win98 { width: 96vw; height: calc(100dvh - 44px); max-height: calc(100dvh - 44px); }
+    .mail-row-icon { font-size: 20px; }
   }
 </style>
 </head>
 <body>
 
-<!-- ── Boot Screen ── -->
+<!-- ── Boot Screen (Windows 26) ── -->
 <div id="boot-screen">
-  <div class="boot-logo">
-    <div class="boot-win">Windows <span class="boot-98">98</span></div>
-    <div class="boot-tag">SECOND EDITION</div>
+  <div class="boot-flag">
+    <div class="boot-pane red"></div>
+    <div class="boot-pane green"></div>
+    <div class="boot-pane blue"></div>
+    <div class="boot-pane yellow"></div>
   </div>
-  <div class="boot-bar-wrap"><div class="boot-bar-fill" id="boot-bar"></div></div>
-  <div class="boot-status">Starting Windows 98&hellip;</div>
+  <div class="boot-logo">
+    <div class="boot-win">Windows&nbsp;<b class="boot-26">26</b></div>
+    <div class="boot-tag">CLAIRE EDITION</div>
+  </div>
+  <div class="boot-bar-wrap"><div class="boot-bar-fill"></div></div>
+  <div class="boot-status">Starting Windows 26&hellip;</div>
+  <div class="boot-corp">Microsoft&reg;</div>
 </div>
 
 <!-- ── Desktop Icons ── -->
@@ -203,19 +327,13 @@
     <div class="icon-label">My Computer</div>
   </div>
 
-  <div class="desk-icon" onclick="goYGM()">
-    <div class="icon-img">&#128231;</div>
-    <div class="icon-label">You've Got Mail</div>
-    <div class="icon-date">Jun 12 &#127874;<br>Claire's Birthday</div>
-  </div>
-
-  <div class="desk-icon" onclick="goNewMail()">
+  <div class="desk-icon" onclick="openMail()">
     <div class="icon-badge-wrap">
-      <span class="icon-span">&#128236;</span>
-      <span class="badge">1</span>
+      <span class="icon-span">&#128231;</span>
+      <span class="badge" id="mail-badge">2</span>
     </div>
-    <div class="icon-label">New Mail!</div>
-    <div class="icon-date">A little piece<br>of me &#10084;&#65039;</div>
+    <div class="icon-label">Mail</div>
+    <div class="icon-date">2 messages</div>
   </div>
 
   <div class="desk-icon" onclick="openNotepad()">
@@ -233,30 +351,67 @@
 <!-- ── Taskbar ── -->
 <div id="taskbar">
   <div class="tb-start">&#127891; Start</div>
+  <div class="tb-task" id="tb-mail" onclick="openMail()">&#128231; Mail</div>
   <div class="tb-task" id="tb-notepad" onclick="toggleOverlay('win-notepad')">&#128203; Notepad</div>
   <div class="tb-task" id="tb-mycomp" onclick="toggleOverlay('win-mycomp')">&#128187; My Computer</div>
   <div class="tb-clock" id="tb-clock">12:00 PM</div>
 </div>
 
+<!-- ── Mail App Window ── -->
+<div class="win-overlay" id="win-mail">
+  <div class="win98">
+    <div class="win98-titlebar" onpointerdown="startDrag(event,'win-mail')">
+      <div class="win98-title">&#128231; Mail &mdash; Inbox</div>
+      <div class="win98-btns">
+        <div class="win98-btn" onclick="minimizeWin('win-mail')">&#8211;</div>
+        <div class="win98-btn" title="Maximize" onclick="toggleMaxMail()">&#9633;</div>
+        <div class="win98-btn win98-close" title="Close" onclick="closeWin('win-mail','tb-mail')">&#10005;</div>
+      </div>
+    </div>
+    <div class="mail-toolbar">
+      <span class="mail-back" id="mail-back" onclick="showInbox()">&#8249; Inbox</span>
+      <span class="mail-loc" id="mail-loc">&#128229; Inbox</span>
+    </div>
+    <div class="mail-body">
+      <div class="mail-inbox" id="mail-inbox">
+        <div class="mail-inbox-head"><span>&#128229;</span> Inbox <span id="mail-count"></span></div>
+        <!-- rows injected by JS -->
+      </div>
+      <iframe class="mail-frame" id="mail-frame" title="Message" referrerpolicy="no-referrer"></iframe>
+    </div>
+  </div>
+</div>
+
 <!-- ── Notepad Window ── -->
 <div class="win-overlay" id="win-notepad">
   <div class="win98">
-    <div class="win98-titlebar">
+    <div class="win98-titlebar" onpointerdown="startDrag(event,'win-notepad')">
       <div class="win98-title">&#128203; Notepad</div>
       <div class="win98-btns">
         <div class="win98-btn" onclick="minimizeWin('win-notepad')">&#8211;</div>
         <div class="win98-btn">&#9633;</div>
-        <div class="win98-btn" onclick="closeWin('win-notepad','tb-notepad')">&#10005;</div>
+        <div class="win98-btn win98-close" title="Close" onclick="closeWin('win-notepad','tb-notepad')">&#10005;</div>
       </div>
     </div>
     <div class="np-menu">
-      <span onclick="clearNotes()">File</span>
+      <span onclick="newNote()">File</span>
       <span>Edit</span>
       <span>Format</span>
       <span>Help</span>
     </div>
+    <div class="np-toolbar">
+      <select class="np-select" id="np-select" onchange="loadSelected()" title="Your saved notes"></select>
+      <button class="np-btn" onclick="newNote()">New</button>
+      <button class="np-btn" onclick="saveCurrent()">Save</button>
+      <button class="np-btn" onclick="saveAsNew()">Save as New</button>
+      <button class="np-btn np-del" onclick="deleteCurrent()">Delete</button>
+    </div>
     <div class="np-inner">
-      <textarea id="np-text" placeholder="Type your notes here..." oninput="saveNotes(this)"></textarea>
+      <textarea id="np-text" placeholder="Type your note here..." oninput="markDirty()"></textarea>
+    </div>
+    <div class="np-author">
+      <label for="np-name">Signed:</label>
+      <input type="text" id="np-name" placeholder="your name" oninput="markDirty()" autocomplete="off">
     </div>
     <div class="np-bar" id="np-bar">Ready</div>
   </div>
@@ -265,19 +420,19 @@
 <!-- ── My Computer Window ── -->
 <div class="win-overlay" id="win-mycomp">
   <div class="win98">
-    <div class="win98-titlebar">
+    <div class="win98-titlebar" onpointerdown="startDrag(event,'win-mycomp')">
       <div class="win98-title">&#128187; My Computer</div>
       <div class="win98-btns">
         <div class="win98-btn" onclick="minimizeWin('win-mycomp')">&#8211;</div>
         <div class="win98-btn">&#9633;</div>
-        <div class="win98-btn" onclick="closeWin('win-mycomp','tb-mycomp')">&#10005;</div>
+        <div class="win98-btn win98-close" title="Close" onclick="closeWin('win-mycomp','tb-mycomp')">&#10005;</div>
       </div>
     </div>
     <div class="mc-body">
-      <div class="mc-row"><span class="lbl">System:</span><span>Windows 98 SE</span></div>
+      <div class="mc-row"><span class="lbl">System:</span><span>Windows 26 (Claire Edition)</span></div>
       <div class="mc-row"><span class="lbl">User:</span><span>Christopher &#9829;</span></div>
       <div class="mc-row"><span class="lbl">Date:</span><span id="mc-date">&mdash;</span></div>
-      <div class="mc-row"><span class="lbl">Inbox:</span><span class="mc-inbox">&#128236; 1 New Message</span></div>
+      <div class="mc-row"><span class="lbl">Inbox:</span><span class="mc-inbox">&#128231; 2 Messages</span></div>
       <div class="mc-row"><span class="lbl">Drive C:</span><span>Full of love &#9829;</span></div>
       <hr class="mc-div">
       <div class="mc-foot">Made with &#10084;&#65039; by Christopher for Claire</div>
@@ -286,13 +441,18 @@
 </div>
 
 <script>
-  // ── Boot sequence ──
-  setTimeout(() => { document.getElementById('boot-bar').style.width = '100%'; }, 100);
-  setTimeout(() => {
-    const b = document.getElementById('boot-screen');
-    b.style.opacity = '0';
-    setTimeout(() => { b.style.display = 'none'; }, 900);
-  }, 2900);
+  // ── Boot sequence (only the first time on this device) ──
+  const bootScreen = document.getElementById('boot-screen');
+  if (localStorage.getItem('w26-booted')) {
+    // Already booted before — skip straight to the desktop
+    bootScreen.style.display = 'none';
+  } else {
+    setTimeout(() => {
+      bootScreen.style.opacity = '0';
+      setTimeout(() => { bootScreen.style.display = 'none'; }, 900);
+      localStorage.setItem('w26-booted', '1');
+    }, 3200);
+  }
 
   // ── Clock ──
   function updateClock() {
@@ -307,39 +467,282 @@
   updateClock();
   setInterval(updateClock, 30000);
 
-  // ── Notepad persistence ──
-  const npText = document.getElementById('np-text');
-  npText.value = localStorage.getItem('claire-notes') || '';
-  function saveNotes(el) {
-    localStorage.setItem('claire-notes', el.value);
-    document.getElementById('np-bar').textContent = 'Saved  \u00b7  ' + el.value.length + ' chars';
-  }
-  function clearNotes() {
-    if (!npText.value || confirm('Clear all notes and start fresh?')) {
-      npText.value = '';
-      localStorage.removeItem('claire-notes');
-      document.getElementById('np-bar').textContent = 'Ready';
+  // ── Notepad: multiple timestamped notes (created + last updated) ──
+  const npText   = document.getElementById('np-text');
+  const npName   = document.getElementById('np-name');
+  const npBar    = document.getElementById('np-bar');
+  const npSelect = document.getElementById('np-select');
+
+  // Migrate the old single note (if any) into the new list format
+  if (!localStorage.getItem('claire-notes-list')) {
+    const old = localStorage.getItem('claire-notes');
+    if (old) {
+      const now = Date.now();
+      const migrated = [{
+        id: 'n' + now,
+        text: old,
+        author: localStorage.getItem('claire-notes-author') || '',
+        created: now, updated: now
+      }];
+      localStorage.setItem('claire-notes-list', JSON.stringify(migrated));
     }
   }
 
+  let notes = loadNotesList();
+  let currentId = null;
+
+  function loadNotesList() {
+    try { return JSON.parse(localStorage.getItem('claire-notes-list') || '[]'); }
+    catch (_) { return []; }
+  }
+  function persistNotes() {
+    localStorage.setItem('claire-notes-list', JSON.stringify(notes));
+  }
+  function fmtTime(ts) {
+    return new Date(ts).toLocaleString('en-US',
+      { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  }
+  function noteTitle(n) {
+    const first = (n.text || '').trim().split('\n')[0].slice(0, 30);
+    return first || '(untitled)';
+  }
+
+  function refreshSelect() {
+    npSelect.innerHTML = '';
+    const opt0 = document.createElement('option');
+    opt0.value = ''; opt0.textContent = '\u2014 New note \u2014';
+    npSelect.appendChild(opt0);
+    notes.slice().sort((a, b) => b.updated - a.updated).forEach(n => {
+      const o = document.createElement('option');
+      o.value = n.id;
+      o.textContent = noteTitle(n) + '  \u00b7  ' + fmtTime(n.updated);
+      npSelect.appendChild(o);
+    });
+    npSelect.value = currentId || '';
+  }
+
+  function showStamp(n) {
+    const who = n.author ? ' by ' + n.author : '';
+    npBar.textContent = 'Created ' + fmtTime(n.created) + who + '   \u00b7   Last updated ' + fmtTime(n.updated);
+  }
+
+  function markDirty() {
+    npBar.textContent = currentId ? 'Unsaved changes\u2026 (Save to update, or Save as New)'
+                                  : 'New note \u2014 unsaved (Save as New to keep it)';
+  }
+
+  function newNote() {
+    currentId = null;
+    npText.value = '';
+    npName.value = '';
+    refreshSelect();
+    npBar.textContent = 'New note \u2014 start typing';
+    npText.focus();
+  }
+
+  function saveAsNew() {
+    const now = Date.now();
+    const n = {
+      id: 'n' + now + Math.random().toString(36).slice(2, 6),
+      text: npText.value, author: npName.value,
+      created: now, updated: now
+    };
+    notes.push(n);
+    currentId = n.id;
+    persistNotes();
+    refreshSelect();
+    npBar.textContent = '\u2714 Saved as new note';
+    setTimeout(() => showStamp(n), 1400);
+  }
+
+  function saveCurrent() {
+    if (!currentId) { saveAsNew(); return; }   // nothing loaded → make a new one
+    const n = notes.find(x => x.id === currentId);
+    if (!n) { saveAsNew(); return; }
+    n.text = npText.value;
+    n.author = npName.value;
+    n.updated = Date.now();
+    persistNotes();
+    refreshSelect();
+    npBar.textContent = '\u2714 Note updated';
+    setTimeout(() => showStamp(n), 1400);
+  }
+
+  function loadSelected() {
+    const id = npSelect.value;
+    if (!id) { newNote(); return; }
+    const n = notes.find(x => x.id === id);
+    if (n) {
+      currentId = id;
+      npText.value = n.text;
+      npName.value = n.author || '';
+      showStamp(n);
+    }
+  }
+
+  function deleteCurrent() {
+    if (!currentId) { newNote(); return; }
+    if (confirm('Delete this note? This can\u2019t be undone.')) {
+      notes = notes.filter(x => x.id !== currentId);
+      persistNotes();
+      currentId = null;
+      npText.value = '';
+      npName.value = '';
+      refreshSelect();
+      npBar.textContent = 'Note deleted';
+    }
+  }
+
+  // Open the most recent note (if any) on load
+  (function initNotes() {
+    refreshSelect();
+    if (notes.length) {
+      const latest = notes.slice().sort((a, b) => b.updated - a.updated)[0];
+      currentId = latest.id;
+      npText.value = latest.text;
+      npName.value = latest.author || '';
+      refreshSelect();
+      showStamp(latest);
+    } else {
+      npBar.textContent = 'No notes yet \u2014 type one and press Save as New';
+    }
+  })();
+
   // ── Window helpers ──
+  let zTop = 20;
+  function focusWin(id) {
+    zTop++;
+    document.getElementById(id).style.zIndex = zTop;
+  }
   function openWin(id, tbId) {
     document.getElementById(id).classList.add('active');
     if (tbId) document.getElementById(tbId).classList.add('visible');
+    focusWin(id);
   }
   function closeWin(id, tbId) {
     document.getElementById(id).classList.remove('active');
     if (tbId) document.getElementById(tbId).classList.remove('visible');
+    if (id === 'win-mail') showInbox();  // reset mail so audio stops
   }
   function minimizeWin(id) { document.getElementById(id).classList.remove('active'); }
-  function toggleOverlay(id) { document.getElementById(id).classList.toggle('active'); }
-
+  function toggleOverlay(id) {
+    const el = document.getElementById(id);
+    if (el.classList.contains('active')) { el.classList.remove('active'); }
+    else { el.classList.add('active'); focusWin(id); }
+  }
   function openNotepad() { openWin('win-notepad', 'tb-notepad'); }
   function openMyComp()  { openWin('win-mycomp',  'tb-mycomp');  }
 
-  // ── Navigation ──
-  function goYGM()     { window.location.href = 'YouveGotMail.html'; }
-  function goNewMail() { window.location.href = 'mail-piece.html'; }
+  // ── Dragging (mouse + touch via pointer events) ──
+  let drag = null;
+  function startDrag(e, id) {
+    if (e.target.closest('.win98-btn')) return;   // don't drag from buttons
+    focusWin(id);
+    const el = document.querySelector('#' + id + ' .win98');
+    const r = el.getBoundingClientRect();
+    el.style.position = 'fixed';
+    el.style.margin = '0';
+    el.style.left = r.left + 'px';
+    el.style.top  = r.top + 'px';
+    drag = { el, dx: e.clientX - r.left, dy: e.clientY - r.top };
+    window.addEventListener('pointermove', onDrag);
+    window.addEventListener('pointerup', endDrag);
+    e.preventDefault();
+  }
+  function onDrag(e) {
+    if (!drag) return;
+    let x = e.clientX - drag.dx;
+    let y = e.clientY - drag.dy;
+    x = Math.max(-drag.el.offsetWidth + 90, Math.min(x, window.innerWidth - 90));
+    y = Math.max(0, Math.min(y, window.innerHeight - 70));
+    drag.el.style.left = x + 'px';
+    drag.el.style.top  = y + 'px';
+  }
+  function endDrag() {
+    drag = null;
+    window.removeEventListener('pointermove', onDrag);
+    window.removeEventListener('pointerup', endDrag);
+  }
+
+  // ── Mail app ──
+  const MAIL = [
+    { id: 'trip', icon: '\u2708\ufe0f', from: 'Chris (your sweet boy) \u2764',
+      subject: '\ud83c\udf38 Trip Mail \u2014 A little piece of you with me',
+      date: 'Jul 21, 2026', url: 'mail-piece.html?embed=1' },
+    { id: 'bday', icon: '\ud83c\udf82', from: 'Christopher \u2764',
+      subject: 'Happy Birthday, Claire \ud83d\udc90',
+      date: 'Jun 12, 2026', url: 'YouveGotMail.html?embed=1' },
+  ];
+
+  function getRead() {
+    try { return JSON.parse(localStorage.getItem('mail-read') || '{}'); }
+    catch (_) { return {}; }
+  }
+  function updateBadge() {
+    const read = getRead();
+    const unread = MAIL.filter(m => !read[m.id]).length;
+    const badge = document.getElementById('mail-badge');
+    if (unread > 0) { badge.textContent = unread; badge.style.display = ''; }
+    else { badge.style.display = 'none'; }
+  }
+  function renderInbox() {
+    const box = document.getElementById('mail-inbox');
+    const read = getRead();
+    document.getElementById('mail-count').textContent = '(' + MAIL.length + ')';
+    box.querySelectorAll('.mail-row').forEach(r => r.remove());
+    MAIL.forEach(m => {
+      const row = document.createElement('div');
+      row.className = 'mail-row' + (read[m.id] ? ' read' : '');
+      row.innerHTML =
+        '<div class="mail-dot"></div>' +
+        '<div class="mail-row-icon">' + m.icon + '</div>' +
+        '<div class="mail-meta"><div class="mail-from">' + m.from + '</div>' +
+        '<div class="mail-subject">' + m.subject + '</div></div>' +
+        '<div class="mail-date">' + m.date + '</div>';
+      row.addEventListener('click', () => openMessage(m.id));
+      box.appendChild(row);
+    });
+    updateBadge();
+  }
+  function openMessage(id) {
+    const m = MAIL.find(x => x.id === id);
+    const frame = document.getElementById('mail-frame');
+    frame.src = m.url;
+    frame.classList.add('show');
+    document.getElementById('mail-inbox').classList.add('hide');
+    document.getElementById('mail-back').classList.add('show');
+    document.getElementById('mail-loc').textContent = m.subject;
+    const read = getRead();
+    read[id] = 1;
+    localStorage.setItem('mail-read', JSON.stringify(read));
+    updateBadge();
+  }
+  function showInbox() {
+    const frame = document.getElementById('mail-frame');
+    frame.src = 'about:blank';   // stops any playing audio
+    frame.classList.remove('show');
+    document.getElementById('mail-inbox').classList.remove('hide');
+    document.getElementById('mail-back').classList.remove('show');
+    document.getElementById('mail-loc').innerHTML = '&#128229; Inbox';
+    renderInbox();
+  }
+  function openMail() {
+    showInbox();
+    openWin('win-mail', 'tb-mail');
+  }
+
+  function toggleMaxMail() {
+    const el = document.querySelector('#win-mail .win98');
+    if (el.classList.contains('maximized')) {
+      el.classList.remove('maximized');
+    } else {
+      // Clear any drag position so the maximize CSS takes over cleanly
+      el.style.position = ''; el.style.left = ''; el.style.top = ''; el.style.margin = '';
+      el.classList.add('maximized');
+    }
+  }
+
+  updateBadge();
 </script>
 </body>
 </html>

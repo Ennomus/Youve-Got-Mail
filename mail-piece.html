@@ -93,6 +93,16 @@
     display: flex; align-items: center; justify-content: center; color: #000;
     cursor: pointer; -webkit-tap-highlight-color: transparent;
   }
+  .win98-btn.win98-close {
+    background: #e01b1b; color: #fff;
+    border-top: 2px solid #ff7a7a; border-left: 2px solid #ff7a7a;
+    border-right: 2px solid #7a0000; border-bottom: 2px solid #7a0000;
+  }
+  .win98-btn.win98-close:hover { background: #ff2d2d; }
+  .win98-btn.win98-close:active {
+    border-top: 2px solid #7a0000; border-left: 2px solid #7a0000;
+    border-right: 2px solid #ff7a7a; border-bottom: 2px solid #ff7a7a;
+  }
 
   /* ── Overlay windows ── */
   .win-overlay {
@@ -334,7 +344,7 @@
   .lb-next { right: 14px; }
 
   @media (max-width: 600px) {
-    #desktop-icons { display: none; }
+    body.window-open #desktop-icons { display: none; }
     .win-overlay { padding: 8px; }
     .win98-btn { width: 22px; height: 20px; font-size: 12px; }
     .email-toolbar { font-size: 11px; gap: 8px; padding: 6px 8px; }
@@ -356,9 +366,25 @@
     .photo-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
     .photo-img-wrap { height: 120px; }
   }
+
+  /* ── Embedded mode (shown inside the desktop Mail app) ── */
+  body.embed { background: #faf8f2; height: auto; overflow: auto; }
+  body.embed #desktop-icons,
+  body.embed #taskbar { display: none !important; }
+  body.embed .win-overlay {
+    position: static; height: auto; display: block; padding: 0;
+    opacity: 1 !important; visibility: visible !important; pointer-events: auto;
+  }
+  body.embed #win-aol,
+  body.embed #win-envelope { display: none !important; }
+  body.embed .win98 {
+    width: 100% !important; max-width: none !important; max-height: none !important;
+    box-shadow: none; border: none;
+  }
+  body.embed .win98-titlebar { display: none; }   /* Mail window has its own titlebar */
 </style>
 </head>
-<body>
+<body class="window-open">
 
 <!-- ── Background audio — autoplay muted, toggle to unmute ── -->
 <!-- Place "Cody Johnson - On My Way To You.mp4" in the song/ folder -->
@@ -370,18 +396,9 @@
     <div class="icon-img">&#128187;</div>
     <div class="icon-label">My Computer</div>
   </div>
-  <div class="desk-icon" onclick="location.href='YouveGotMail.html'">
+  <div class="desk-icon" onclick="location.href='desktop.html'">
     <div class="icon-img">&#128231;</div>
-    <div class="icon-label">You've Got Mail</div>
-    <div class="icon-date">Jun 12 &#127874;<br>Claire's Birthday</div>
-  </div>
-  <div class="desk-icon" onclick="location.href='mail-piece.html'">
-    <div class="icon-badge-wrap">
-      <span class="icon-span">&#128236;</span>
-      <span class="badge">1</span>
-    </div>
-    <div class="icon-label">New Mail!</div>
-    <div class="icon-date">A little piece<br>of me &#10084;&#65039;</div>
+    <div class="icon-label">Mail</div>
   </div>
   <div class="desk-icon" onclick="location.href='desktop.html'">
     <div class="icon-img">&#128203;</div>
@@ -396,7 +413,7 @@
 <!-- ── Taskbar ── -->
 <div id="taskbar">
   <div class="tb-start">&#127891; Start</div>
-  <div class="tb-task visible" id="tb-mail">&#128140; A Little Piece of Me</div>
+  <div class="tb-task visible" id="tb-mail" onclick="reopenMail()">&#128140; A Little Piece of Me</div>
   <div class="tb-clock" id="tb-clock">12:00 PM</div>
 </div>
 
@@ -408,7 +425,7 @@
         <svg width="14" height="14" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#0000cc"/><text x="50" y="66" text-anchor="middle" font-family="Arial Black" font-size="44" font-weight="900" fill="#ffdd00">A</text></svg>
         America Online
       </div>
-      <div class="win98-btns"><div class="win98-btn">&#8211;</div><div class="win98-btn">&#9633;</div><div class="win98-btn" onclick="location.href='desktop.html'">&#10005;</div></div>
+      <div class="win98-btns"><div class="win98-btn">&#8211;</div><div class="win98-btn">&#9633;</div><div class="win98-btn win98-close" title="Close" onclick="closeToDesktop()">&#10005;</div></div>
     </div>
     <div class="aol-body">
       <div class="aol-logo-row">
@@ -433,7 +450,7 @@
   <div class="win98">
     <div class="win98-titlebar">
       <div class="win98-title">&#128140; You&rsquo;ve Got Mail &mdash; 1 New Message</div>
-      <div class="win98-btns"><div class="win98-btn">&#8211;</div><div class="win98-btn">&#9633;</div><div class="win98-btn" onclick="location.href='desktop.html'">&#10005;</div></div>
+      <div class="win98-btns"><div class="win98-btn">&#8211;</div><div class="win98-btn">&#9633;</div><div class="win98-btn win98-close" title="Close" onclick="closeToDesktop()">&#10005;</div></div>
     </div>
     <div class="env-body">
       <div class="env-title">&#127800; You&rsquo;ve Got Mail, Claire!</div>
@@ -458,8 +475,8 @@
 <div class="win-overlay" id="win-email">
   <div class="win98">
     <div class="win98-titlebar">
-      <div class="win98-title">&#128140; A little piece of me on my way to you &mdash; from Christopher</div>
-      <div class="win98-btns"><div class="win98-btn">&#8211;</div><div class="win98-btn">&#9633;</div><div class="win98-btn" onclick="location.href='desktop.html'">&#10005;</div></div>
+      <div class="win98-title">&#128140; Trip Mail &mdash; A little piece of you with me</div>
+      <div class="win98-btns"><div class="win98-btn">&#8211;</div><div class="win98-btn">&#9633;</div><div class="win98-btn win98-close" title="Close" onclick="closeToDesktop()">&#10005;</div></div>
     </div>
 
     <!-- Toolbar with mute button -->
@@ -477,7 +494,8 @@
       <div class="email-header">
         <div class="field"><span class="label">From:</span><span>Christopher &lt;christopher&#64;youvegotmail.com&gt;</span></div>
         <div class="field"><span class="label">To:</span><span>Claire &lt;claire&#64;youvegotmail.com&gt;</span></div>
-        <div class="field"><span class="label">Subject:</span><span class="subject-value">&#127800; A little piece of you with me</span></div>
+        <div class="field"><span class="label">Date:</span><span>July 21, 2026</span></div>
+        <div class="field"><span class="label">Subject:</span><span class="subject-value">&#127800; Trip Mail &mdash; A little piece of you with me</span></div>
         <div class="field"><span class="label">Attachments:</span><span>21 photos attached &#128247;</span></div>
       </div>
 
@@ -533,6 +551,10 @@ safe and sound.<br><br>Love,<br>&mdash; Chris &#10084;</div>
 </div>
 
 <script>
+  // Embedded inside the desktop Mail app?
+  const EMBED = /[?&]embed/.test(location.search);
+  if (EMBED) document.body.classList.add('embed');
+
   // ── Clock ──
   function updateClock() {
     const now = new Date();
@@ -565,13 +587,43 @@ safe and sound.<br><br>Love,<br>&mdash; Chris &#10084;</div>
     { text: 'You\u2019ve got mail! \u2764\ufe0f',        delay: 3400 },
   ];
   const statusEl = document.getElementById('status-text');
-  statuses.forEach(({ text, delay }) => setTimeout(() => { statusEl.textContent = text; }, delay));
-  setTimeout(() => showWindow('win-aol', 'win-envelope'), 4400);
+
+  // Skip the whole intro on repeat visits — go straight to the opened email
+  if (EMBED || localStorage.getItem('piece-intro-seen')) {
+    document.getElementById('win-aol').classList.remove('active');
+    document.getElementById('win-email').classList.add('active');
+  } else {
+    statuses.forEach(({ text, delay }) => setTimeout(() => { statusEl.textContent = text; }, delay));
+    setTimeout(() => showWindow('win-aol', 'win-envelope'), 4400);
+  }
 
   // ── Open envelope ──
   function openEmail() {
+    localStorage.setItem('piece-intro-seen', '1');
     document.getElementById('env-flap').style.transform = 'rotateX(-160deg)';
     setTimeout(() => showWindow('win-envelope', 'win-email'), 550);
+  }
+
+  // ── Close any window → reveal the desktop (works like a real desktop) ──
+  function closeToDesktop() {
+    document.querySelectorAll('.win-overlay').forEach(o => {
+      o.classList.remove('active');
+      o.style.opacity = '';
+      o.style.pointerEvents = '';
+    });
+    document.body.classList.remove('window-open');
+  }
+
+  // ── Re-open the mail from the taskbar ──
+  function reopenMail() {
+    localStorage.setItem('piece-intro-seen', '1');
+    document.body.classList.add('window-open');
+    document.querySelectorAll('.win-overlay').forEach(o => {
+      o.classList.remove('active');
+      o.style.opacity = '';
+      o.style.pointerEvents = '';
+    });
+    document.getElementById('win-email').classList.add('active');
   }
 
   // ── Music toggle ──
