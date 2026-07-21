@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Little Piece of Me</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { height: 100%; }
+  body {
+    background: #008080;
+    font-family: 'Arial', sans-serif;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    width: 100%;
+  }
+
+  /* ── Desktop icons (matches desktop.html) ── */
+  #desktop-icons {
+    position: fixed; top: 16px; left: 16px;
+    display: flex; flex-direction: column; gap: 18px; z-index: 1;
+  }
+  .desk-icon {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    cursor: pointer; width: 76px; padding: 4px 2px;
+    border: 1px solid transparent; border-radius: 2px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .desk-icon:hover  { background: rgba(0,0,128,.35); border-color: rgba(255,255,255,.7); border-style: dashed; }
+  .desk-icon:active { background: rgba(0,0,128,.55); }
+  .icon-img { font-size: 30px; filter: drop-shadow(1px 1px 0 rgba(0,0,0,.5)); position: relative; display: inline-block; }
+  .icon-label { color: #fff; font-size: 11px; text-align: center; font-weight: bold; text-shadow: 1px 1px 2px #000; line-height: 1.3; }
+  .icon-date { color: #ffff99; font-size: 10px; text-align: center; text-shadow: 1px 1px 2px #000; font-style: italic; line-height: 1.3; }
+  .icon-badge-wrap { position: relative; display: inline-block; }
+  .icon-badge-wrap .icon-span { font-size: 30px; filter: drop-shadow(1px 1px 0 rgba(0,0,0,.5)); }
+  .badge {
+    position: absolute; top: -3px; right: -6px;
+    background: #ff3333; color: #fff;
+    font-size: 9px; font-weight: bold; font-style: normal;
+    width: 15px; height: 15px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    border: 1.5px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4);
+    animation: pulseBadge 1.4s ease-in-out infinite;
+  }
+  @keyframes pulseBadge { 0%,100%{transform:scale(1)} 50%{transform:scale(1.25)} }
+
+  /* ── Taskbar ── */
+  #taskbar {
+    position: fixed; bottom: 0; left: 0; right: 0; height: 32px;
+    background: #c0c0c0; border-top: 2px solid #ffffff;
+    display: flex; align-items: center; padding: 0 4px; gap: 4px;
+    z-index: 100; padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+  .tb-start {
+    background: #c0c0c0;
+    border-top: 2px solid #fff; border-left: 2px solid #fff;
+    border-right: 2px solid #444; border-bottom: 2px solid #444;
+    padding: 2px 10px; font-size: 12px; font-weight: bold; color: #000;
+  }
+  .tb-task {
+    background: #c0c0c0;
+    border-top: 1px solid #808080; border-left: 1px solid #808080;
+    border-right: 1px solid #fff; border-bottom: 1px solid #fff;
+    padding: 2px 10px; font-size: 11px; color: #000; font-weight: bold; display: none;
+  }
+  .tb-task.visible { display: block; }
+  .tb-clock {
+    margin-left: auto; background: #c0c0c0;
+    border-top: 1px solid #808080; border-left: 1px solid #808080;
+    border-right: 1px solid #fff; border-bottom: 1px solid #fff;
+    padding: 2px 8px; font-size: 11px; color: #000;
+  }
+
+  /* ── Win98 chrome ── */
+  .win98 {
+    background: #c0c0c0;
+    border-top: 3px solid #fff; border-left: 3px solid #fff;
+    border-right: 3px solid #444; border-bottom: 3px solid #444;
+    box-shadow: 4px 4px 0 #000;
+  }
+  .win98-titlebar {
+    background: linear-gradient(90deg, #000080, #1084d0);
+    padding: 4px 6px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .win98-title { color: #fff; font-size: 12px; font-weight: bold; display: flex; align-items: center; gap: 6px; }
+  .win98-btns  { display: flex; gap: 2px; }
+  .win98-btn {
+    width: 16px; height: 14px; background: #c0c0c0;
+    border-top: 2px solid #fff; border-left: 2px solid #fff;
+    border-right: 2px solid #444; border-bottom: 2px solid #444;
+    font-size: 10px; font-weight: bold;
+    display: flex; align-items: center; justify-content: center; color: #000;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ── Overlay windows ── */
+  .win-overlay {
+    position: fixed; top: 0; left: 0; width: 100%;
+    height: calc(100vh - 32px); height: calc(100dvh - 32px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 12px; opacity: 0; pointer-events: none;
+    transition: opacity 0.35s ease; z-index: 10;
+  }
+  .win-overlay.active { opacity: 1; pointer-events: all; }
+
+  /* ── AOL splash ── */
+  #win-aol .win98 { width: 340px; max-width: 92vw; }
+  .aol-body { padding: 16px 18px 18px; }
+  .aol-logo-row { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .aol-logo {
+    width: 56px; height: 56px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(135deg, #0000cc 0%, #4488ff 50%, #0000aa 100%);
+    display: flex; align-items: center; justify-content: center;
+    border-top: 2px solid #6688ff; border-left: 2px solid #6688ff;
+    border-right: 2px solid #000044; border-bottom: 2px solid #000044;
+  }
+  .aol-logo svg { width: 36px; height: 36px; }
+  .aol-name { color: #000080; font-size: 20px; font-family: 'Arial Black', Arial, sans-serif; font-weight: 900; letter-spacing: 2px; }
+  .aol-ver  { color: #444; font-size: 11px; margin-top: 2px; }
+  .aol-msg  { color: #000; font-size: 12px; margin-bottom: 6px; }
+  .aol-status { color: #000080; font-size: 12px; font-weight: bold; min-height: 16px; margin-bottom: 10px; }
+  .progress-bar {
+    background: #fff;
+    border-top: 2px solid #808080; border-left: 2px solid #808080;
+    border-right: 2px solid #fff; border-bottom: 2px solid #fff;
+    height: 18px; overflow: hidden; margin-bottom: 12px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: repeating-linear-gradient(90deg, #000080 0px, #000080 8px, #1084d0 8px, #1084d0 16px);
+    width: 0%; animation: progressAnim 3.5s ease forwards;
+  }
+  @keyframes progressAnim { 0%{width:0%} 30%{width:25%} 60%{width:60%} 80%{width:82%} 100%{width:100%} }
+  .aol-cancel {
+    display: block; background: #c0c0c0;
+    border-top: 2px solid #fff; border-left: 2px solid #fff;
+    border-right: 2px solid #444; border-bottom: 2px solid #444;
+    padding: 3px 20px; font-size: 12px; color: #000; margin: 0 auto; cursor: default;
+  }
+
+  /* ── Envelope window ── */
+  #win-envelope .win98 { width: 340px; max-width: 92vw; }
+  .env-body { padding: 16px 20px 14px; text-align: center; }
+  .env-title { color: #000080; font-family: 'Arial Black', Arial, sans-serif; font-size: 17px; font-weight: 900; margin-bottom: 4px; }
+  .env-sub   { color: #333; font-size: 12px; margin-bottom: 14px; }
+  .envelope-wrapper { cursor: pointer; display: inline-block; transition: transform 0.2s ease; margin-bottom: 12px; }
+  .envelope-wrapper:hover { transform: scale(1.05) rotate(-1deg); }
+  .envelope-scene { perspective: 600px; width: 200px; height: 145px; margin: 0 auto; position: relative; }
+  .envelope-body {
+    width: 200px; height: 145px;
+    background: linear-gradient(180deg, #f5e6c8 0%, #edd9a3 100%);
+    border-radius: 4px 4px 10px 10px; position: relative;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4); overflow: hidden;
+  }
+  .envelope-left  { position:absolute; bottom:0; left:0; width:0; height:0; border-style:solid; border-width:73px 0 0 100px; border-color:transparent transparent transparent #d4c080; }
+  .envelope-right { position:absolute; bottom:0; right:0; width:0; height:0; border-style:solid; border-width:73px 100px 0 0; border-color:transparent #d4c080 transparent transparent; }
+  .envelope-bottom { position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:0; height:0; border-style:solid; border-width:0 100px 73px 100px; border-color:transparent transparent #e8d090 transparent; }
+  .envelope-flap  { position:absolute; top:0; left:0; width:200px; height:0; border-style:solid; border-width:80px 100px 0 100px; border-color:#c8b060 transparent transparent transparent; transform-origin:top center; transform-style:preserve-3d; transition:transform 0.6s ease; z-index:5; }
+  .envelope-heart { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size:32px; z-index:3; animation:heartBeat 1.5s infinite; }
+  @keyframes heartBeat { 0%,100%{transform:translate(-50%,-50%) scale(1)} 50%{transform:translate(-50%,-50%) scale(1.15)} }
+  .click-hint { color: #000080; font-size: 12px; font-weight: bold; animation: blink 1.2s infinite; letter-spacing: 1px; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* ── Email window ── */
+  #win-email .win98 {
+    width: min(860px, 96vw);
+    max-height: calc(100vh - 56px); max-height: calc(100dvh - 56px);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .email-scroll { overflow-y: auto; flex: 1; }
+
+  /* Music toolbar */
+  .email-toolbar {
+    background: #c0c0c0;
+    border-top: 2px solid #fff; border-bottom: 2px solid #808080;
+    padding: 4px 10px; font-size: 12px; color: #000;
+    display: flex; align-items: center; gap: 12px; flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+  .mute-btn {
+    background: #c0c0c0;
+    border-top: 2px solid #fff; border-left: 2px solid #fff;
+    border-right: 2px solid #444; border-bottom: 2px solid #444;
+    padding: 2px 10px; font-size: 11px; color: #000; cursor: pointer;
+    font-family: 'Arial', sans-serif;
+  }
+  .mute-btn.playing {
+    border-top: 2px solid #444; border-left: 2px solid #444;
+    border-right: 2px solid #fff; border-bottom: 2px solid #fff;
+  }
+  .toolbar-sep { color: #808080; }
+
+  /* Email header */
+  .email-header {
+    background: #e8e4d8; border-bottom: 2px solid #aaa;
+    padding: 14px 20px; font-family: 'Courier New', monospace; font-size: 13px; color: #333; line-height: 1.8;
+  }
+  .email-header .field { display: flex; gap: 8px; flex-wrap: wrap; }
+  .email-header .label { color: #000080; font-weight: bold; min-width: 70px; }
+  .subject-value { color: #880000; font-weight: bold; font-size: 15px; }
+
+  /* Email body intro */
+  .email-body {
+    background: #faf8f2; padding: 22px 28px;
+    font-family: 'Courier New', monospace; font-size: 14px; line-height: 2;
+    color: #222; white-space: pre-wrap; word-break: break-word;
+  }
+  .email-salutation { color: #000080; font-size: 16px; font-weight: bold; }
+  .email-signature  { color: #880000; font-style: italic; }
+
+  /* ── Photo section ── */
+  .photos-section { background: #f0ece0; padding: 20px; }
+  .photos-header {
+    font-size: 12px; color: #555; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid #ccc; padding-bottom: 8px;
+  }
+  .photo-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+  }
+
+  /* Photo card — polaroid style */
+  .photo-card {
+    background: #fff;
+    border: 2px solid #c8c0a0;
+    box-shadow: 3px 3px 0 #b8b090;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .photo-card:hover { transform: translate(-2px,-2px); box-shadow: 5px 5px 0 #b8b090; }
+
+  .photo-img-wrap {
+    height: 190px; position: relative;
+    background: linear-gradient(135deg, #f8f4ec, #ede8d8);
+    border-bottom: 2px solid #c8c0a0; overflow: hidden;
+  }
+  .photo-img-wrap img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+  .photo-placeholder {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 52px; pointer-events: none;
+  }
+  .photo-num {
+    position: absolute; top: 6px; right: 8px;
+    background: rgba(0,0,0,0.45); color: #fff;
+    font-size: 10px; font-family: 'Courier New', monospace;
+    padding: 1px 5px; border-radius: 2px;
+  }
+
+  .photo-caption { padding: 10px 12px; background: #fffef5; }
+  .photo-piece {
+    color: #888; font-size: 11px; font-style: italic;
+    font-family: 'Courier New', monospace; margin-bottom: 3px;
+  }
+  .photo-place {
+    color: #000080; font-size: 13px; font-weight: bold;
+    font-family: 'Courier New', monospace; line-height: 1.4;
+  }
+
+  /* Last card — special "on my way to you" styling */
+  .photo-card.last-card { border-color: #880000; box-shadow: 3px 3px 0 #880000; }
+  .photo-card.last-card .photo-place { color: #880000; font-size: 14px; }
+  .photo-card.last-card .photo-caption { background: #fff5f5; }
+
+  /* Closing message */
+  .email-closing {
+    background: #faf8f2; padding: 22px 28px;
+    font-family: 'Courier New', monospace; font-size: 14px; line-height: 2;
+    color: #222; border-top: 2px dashed #b0a880; text-align: center;
+  }
+  .closing-big { color: #880000; font-size: 18px; font-weight: bold; font-style: italic; margin-bottom: 8px; }
+  .closing-sig { color: #000080; font-size: 14px; font-style: italic; }
+
+  .email-footer {
+    background: #c0c0c0; border-top: 2px solid #fff;
+    padding: 5px 12px; font-size: 11px; color: #333; text-align: center; flex-shrink: 0;
+  }
+
+  @media (max-width: 600px) {
+    #desktop-icons { display: none; }
+    .win-overlay { padding: 8px; }
+    .win98-btn { width: 22px; height: 20px; font-size: 12px; }
+    .email-toolbar { font-size: 11px; gap: 8px; padding: 6px 8px; }
+    .mute-btn { padding: 4px 12px; font-size: 12px; }
+    .photo-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+    .photo-img-wrap { height: 150px; }
+    .photos-section { padding: 12px; }
+    .email-body { padding: 14px; font-size: 12px; line-height: 1.8; }
+    .email-header { font-size: 12px; padding: 10px 14px; }
+    .email-closing { padding: 14px; }
+    .closing-big { font-size: 15px; }
+    .click-hint::after { content: ' (tap)'; }
+  }
+
+  @media (max-width: 380px) {
+    .photo-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .photo-img-wrap { height: 120px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── Background audio — autoplay muted, toggle to unmute ── -->
+<!-- Place "Cody Johnson - On My Way To You.mp4" in the song/ folder -->
+<audio id="bgm" src="song/Cody Johnson - On My Way To You.mp4" loop autoplay muted></audio>
+
+<!-- ── Desktop icons ── -->
+<div id="desktop-icons">
+  <div class="desk-icon" onclick="location.href='desktop.html'">
+    <div class="icon-img">&#128187;</div>
+    <div class="icon-label">My Computer</div>
+  </div>
+  <div class="desk-icon" onclick="location.href='YouveGotMail.html'">
+    <div class="icon-img">&#128231;</div>
+    <div class="icon-label">You've Got Mail</div>
+    <div class="icon-date">Jun 12 &#127874;<br>Claire's Birthday</div>
+  </div>
+  <div class="desk-icon" onclick="location.href='mail-piece.html'">
+    <div class="icon-badge-wrap">
+      <span class="icon-span">&#128236;</span>
+      <span class="badge">1</span>
+    </div>
+    <div class="icon-label">New Mail!</div>
+    <div class="icon-date">A little piece<br>of me &#10084;&#65039;</div>
+  </div>
+  <div class="desk-icon" onclick="location.href='desktop.html'">
+    <div class="icon-img">&#128203;</div>
+    <div class="icon-label">Notepad</div>
+  </div>
+  <div class="desk-icon">
+    <div class="icon-img">&#128465;&#65039;</div>
+    <div class="icon-label">Recycle Bin</div>
+  </div>
+</div>
+
+<!-- ── Taskbar ── -->
+<div id="taskbar">
+  <div class="tb-start">&#127891; Start</div>
+  <div class="tb-task visible" id="tb-mail">&#128140; A Little Piece of Me</div>
+  <div class="tb-clock" id="tb-clock">12:00 PM</div>
+</div>
+
+<!-- ── Window 1: AOL Connecting ── -->
+<div class="win-overlay active" id="win-aol">
+  <div class="win98">
+    <div class="win98-titlebar">
+      <div class="win98-title">
+        <svg width="14" height="14" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#0000cc"/><text x="50" y="66" text-anchor="middle" font-family="Arial Black" font-size="44" font-weight="900" fill="#ffdd00">A</text></svg>
+        America Online
+      </div>
+      <div class="win98-btns"><div class="win98-btn">&#8211;</div><div class="win98-btn">&#9633;</div><div class="win98-btn" onclick="location.href='desktop.html'">&#10005;</div></div>
+    </div>
+    <div class="aol-body">
+      <div class="aol-logo-row">
+        <div class="aol-logo">
+          <svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="45" fill="#0000cc"/><text x="50" y="63" text-anchor="middle" font-family="Arial Black" font-size="30" font-weight="900" fill="#ffdd00">AOL</text></svg>
+        </div>
+        <div>
+          <div class="aol-name">AMERICA ONLINE</div>
+          <div class="aol-ver">Version 5.0 &mdash; You&rsquo;ve got a message!</div>
+        </div>
+      </div>
+      <div class="aol-msg">Sending something special your way&hellip;</div>
+      <div class="aol-status" id="status-text">Dialing&hellip;</div>
+      <div class="progress-bar"><div class="progress-fill"></div></div>
+      <button class="aol-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Window 2: Envelope ── -->
+<div class="win-overlay" id="win-envelope">
+  <div class="win98">
+    <div class="win98-titlebar">
+      <div class="win98-title">&#128140; You&rsquo;ve Got Mail &mdash; 1 New Message</div>
+      <div class="win98-btns"><div class="win98-btn">&#8211;</div><div class="win98-btn">&#9633;</div><div class="win98-btn" onclick="location.href='desktop.html'">&#10005;</div></div>
+    </div>
+    <div class="env-body">
+      <div class="env-title">&#127800; You&rsquo;ve Got Mail, Claire!</div>
+      <div class="env-sub">A little piece of me has been on its way to you&hellip;</div>
+      <div class="envelope-wrapper" onclick="openEmail()" id="envelope">
+        <div class="envelope-scene">
+          <div class="envelope-body">
+            <div class="envelope-left"></div>
+            <div class="envelope-right"></div>
+            <div class="envelope-bottom"></div>
+            <div class="envelope-heart">&#127800;</div>
+            <div class="envelope-flap" id="env-flap"></div>
+          </div>
+        </div>
+      </div>
+      <div class="click-hint">[ Click the envelope to open ]</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Window 3: Email ── -->
+<div class="win-overlay" id="win-email">
+  <div class="win98">
+    <div class="win98-titlebar">
+      <div class="win98-title">&#128140; A little piece of me on my way to you &mdash; from Christopher</div>
+      <div class="win98-btns"><div class="win98-btn">&#8211;</div><div class="win98-btn">&#9633;</div><div class="win98-btn" onclick="location.href='desktop.html'">&#10005;</div></div>
+    </div>
+
+    <!-- Toolbar with mute button -->
+    <div class="email-toolbar">
+      <button class="mute-btn" id="mute-btn" onclick="toggleMute()">&#127925; Unmute Music</button>
+      <span class="toolbar-sep">|</span>
+      <span>&#128394;&nbsp;Reply</span>
+      <span>&#9654;&nbsp;Forward</span>
+      <span>&#128465;&nbsp;Delete</span>
+      <span>&#9733;&nbsp;Keep</span>
+    </div>
+
+    <div class="email-scroll">
+      <!-- Email header -->
+      <div class="email-header">
+        <div class="field"><span class="label">From:</span><span>Christopher &lt;christopher&#64;youvegotmail.com&gt;</span></div>
+        <div class="field"><span class="label">To:</span><span>Claire &lt;claire&#64;youvegotmail.com&gt;</span></div>
+        <div class="field"><span class="label">Subject:</span><span class="subject-value">&#127800; A little piece of me on my way to you</span></div>
+        <div class="field"><span class="label">Attachments:</span><span>21 photos attached &#128247;</span></div>
+      </div>
+
+      <!-- Intro letter -->
+      <div class="email-body">
+<span class="email-salutation">Hey Claire,</span>
+
+While I was away, I brought a little piece of you with me
+everywhere I went. Your hairband traveled to every place,
+every moment, every memory I made on this trip.
+
+So that no matter where I was&hellip; you were there too.
+
+Here&rsquo;s everywhere a little piece of you was with me:
+
+<span class="email-signature">&mdash; Christopher &#10084;</span>
+      </div>
+
+      <!-- 21 Photo cards — generated by JS below -->
+      <div class="photos-section">
+        <div class="photos-header">
+          <span>&#128247;</span>
+          <strong>21 Attachments &mdash; A Little Piece of You Was With Me</strong>
+        </div>
+        <div class="photo-grid" id="photo-grid"></div>
+      </div>
+
+      <!-- Closing message -->
+      <div class="email-closing">
+        <div class="closing-big">&#127800; A little piece of me&hellip; on my way to you.</div>
+        <div class="closing-sig">All of me has always been on its way back to you. &#10084;<br>&mdash; Christopher</div>
+      </div>
+
+      <div class="email-footer">You&rsquo;ve Got Mail &copy; 2026 &mdash; Made with &#10084; by Christopher for Claire</div>
+    </div><!-- /.email-scroll -->
+  </div><!-- /.win98 -->
+</div><!-- /#win-email -->
+
+<script>
+  // ── Clock ──
+  function updateClock() {
+    const now = new Date();
+    let h = now.getHours(), m = now.getMinutes();
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    document.getElementById('tb-clock').textContent = h + ':' + String(m).padStart(2, '0') + ' ' + ampm;
+  }
+  updateClock();
+  setInterval(updateClock, 30000);
+
+  // ── Window transitions ──
+  function showWindow(hideId, showId) {
+    const hide = document.getElementById(hideId);
+    const show = document.getElementById(showId);
+    hide.style.opacity = '0';
+    hide.style.pointerEvents = 'none';
+    setTimeout(() => {
+      hide.classList.remove('active');
+      show.classList.add('active');
+    }, 350);
+  }
+
+  // ── AOL sequence ──
+  const statuses = [
+    { text: 'Dialing\u2026',                            delay: 0    },
+    { text: 'Connecting to America Online\u2122\u2026', delay: 900  },
+    { text: 'Verifying username\u2026',                 delay: 1900 },
+    { text: 'Sending something special\u2026',          delay: 2800 },
+    { text: 'You\u2019ve got mail! \u2764\ufe0f',        delay: 3400 },
+  ];
+  const statusEl = document.getElementById('status-text');
+  statuses.forEach(({ text, delay }) => setTimeout(() => { statusEl.textContent = text; }, delay));
+  setTimeout(() => showWindow('win-aol', 'win-envelope'), 4400);
+
+  // ── Open envelope ──
+  function openEmail() {
+    document.getElementById('env-flap').style.transform = 'rotateX(-160deg)';
+    setTimeout(() => showWindow('win-envelope', 'win-email'), 550);
+  }
+
+  // ── Music toggle ──
+  const bgm     = document.getElementById('bgm');
+  const muteBtn = document.getElementById('mute-btn');
+  function toggleMute() {
+    bgm.muted = !bgm.muted;
+    if (bgm.muted) {
+      muteBtn.textContent = '\u266a Unmute Music';
+      muteBtn.classList.remove('playing');
+    } else {
+      muteBtn.textContent = '\ud83d\udd07 Mute Music';
+      muteBtn.classList.add('playing');
+      // Resume playback if paused
+      bgm.play().catch(() => {});
+    }
+  }
+
+  // ── Build photo grid ──
+  const photos = [
+    { n: 1,  place: 'On my way to Virginia'          },
+    { n: 2,  place: 'On my way to the house'         },
+    { n: 3,  place: 'Hanging out with everyone'      },
+    { n: 4,  place: 'Getting to meet the horses'     },
+    { n: 5,  place: 'Going swimming'                 },
+    { n: 6,  place: 'Playing board games'            },
+    { n: 7,  place: 'On my way to the waterpark'     },
+    { n: 8,  place: 'At the waterpark at night'      },
+    { n: 9,  place: 'When I went to bed'             },
+    { n: 10, place: 'At the farm'                    },
+    { n: 11, place: 'When I was clayshooting'        },
+    { n: 12, place: 'When I was fishing'             },
+    { n: 13, place: 'When I went riding horses'      },
+    { n: 14, place: 'When I was cleaning the horses' },
+    { n: 15, place: 'When I was playing games'       },
+    { n: 16, place: 'On my way to the airport'       },
+    { n: 17, place: 'At the airport'                 },
+    { n: 18, place: 'Getting ready to board'         },
+    { n: 19, place: 'On the plane'                   },
+    { n: 20, place: 'When I landed'                  },
+    { n: 21, place: 'On my way to you'               },
+  ];
+
+  const grid = document.getElementById('photo-grid');
+  photos.forEach(p => {
+    const isLast = p.n === 21;
+    const card = document.createElement('div');
+    card.className = 'photo-card' + (isLast ? ' last-card' : '');
+
+    const wrap = document.createElement('div');
+    wrap.className = 'photo-img-wrap';
+
+    const img = document.createElement('img');
+    img.src = 'Img/' + p.n + '.jpg';
+    img.alt = p.place;
+
+    const placeholder = document.createElement('div');
+    placeholder.className = 'photo-placeholder';
+    placeholder.textContent = isLast ? '\u2764\ufe0f' : '\ud83c\udfa0'; // ❤️ for last, 🎠 default
+
+    // Hide the placeholder once the real photo loads; show it only if missing
+    img.onload  = function() { placeholder.style.display = 'none'; };
+    img.onerror = function() { this.style.display = 'none'; };
+
+    const numBadge = document.createElement('div');
+    numBadge.className = 'photo-num';
+    numBadge.textContent = p.n + ' / 21';
+
+    wrap.appendChild(img);
+    wrap.appendChild(placeholder);
+    wrap.appendChild(numBadge);
+
+    const caption = document.createElement('div');
+    caption.className = 'photo-caption';
+
+    const piece = document.createElement('div');
+    piece.className = 'photo-piece';
+    piece.textContent = '\u2756 A little piece of you was with me:';
+
+    const place = document.createElement('div');
+    place.className = 'photo-place';
+    place.textContent = p.place;
+
+    caption.appendChild(piece);
+    caption.appendChild(place);
+
+    card.appendChild(wrap);
+    card.appendChild(caption);
+    grid.appendChild(card);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,526 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>You've Got Mail!</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* ── Single teal desktop, always visible ── */
+  html { height: 100%; }
+  body {
+    background: #008080;
+    font-family: 'Arial', sans-serif;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    width: 100%;
+  }
+
+  /* Desktop icons — always on screen (matches desktop.html) */
+  #desktop-icons {
+    position: fixed;
+    top: 16px; left: 16px;
+    display: flex; flex-direction: column; gap: 18px;
+    z-index: 1;
+  }
+  .desk-icon {
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    cursor: pointer; width: 76px; padding: 4px 2px;
+    border: 1px solid transparent; border-radius: 2px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .desk-icon:hover  { background: rgba(0,0,128,.35); border-color: rgba(255,255,255,.7); border-style: dashed; }
+  .desk-icon:active { background: rgba(0,0,128,.55); }
+  .icon-img {
+    font-size: 30px;
+    filter: drop-shadow(1px 1px 0 rgba(0,0,0,.5));
+    position: relative; display: inline-block;
+  }
+  .icon-label {
+    color: #fff; font-size: 11px; text-align: center; font-weight: bold;
+    text-shadow: 1px 1px 2px #000; line-height: 1.3;
+  }
+  .icon-date {
+    color: #ffff99; font-size: 10px; text-align: center;
+    text-shadow: 1px 1px 2px #000; font-style: italic; line-height: 1.3;
+  }
+  .icon-badge-wrap { position: relative; display: inline-block; }
+  .icon-badge-wrap .icon-span { font-size: 30px; filter: drop-shadow(1px 1px 0 rgba(0,0,0,.5)); }
+  .badge {
+    position: absolute; top: -3px; right: -6px;
+    background: #ff3333; color: #fff;
+    font-size: 9px; font-weight: bold; font-style: normal;
+    width: 15px; height: 15px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    border: 1.5px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4);
+    animation: pulseBadge 1.4s ease-in-out infinite;
+  }
+  @keyframes pulseBadge { 0%,100%{transform:scale(1)} 50%{transform:scale(1.25)} }
+
+  /* Single taskbar — always at bottom */
+  #taskbar {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    height: 32px;
+    background: #c0c0c0;
+    border-top: 2px solid #ffffff;
+    display: flex; align-items: center; padding: 0 4px; gap: 4px;
+    z-index: 100;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+  .tb-start {
+    background: #c0c0c0;
+    border-top: 2px solid #fff; border-left: 2px solid #fff;
+    border-right: 2px solid #444; border-bottom: 2px solid #444;
+    padding: 2px 10px; font-size: 12px; font-weight: bold; color: #000;
+  }
+  .tb-task {
+    background: #c0c0c0;
+    border-top: 1px solid #808080; border-left: 1px solid #808080;
+    border-right: 1px solid #fff; border-bottom: 1px solid #fff;
+    padding: 2px 10px; font-size: 11px; color: #000; font-weight: bold;
+    display: none;
+  }
+  .tb-task.visible { display: block; }
+  .tb-clock {
+    margin-left: auto;
+    background: #c0c0c0;
+    border-top: 1px solid #808080; border-left: 1px solid #808080;
+    border-right: 1px solid #fff; border-bottom: 1px solid #fff;
+    padding: 2px 8px; font-size: 11px; color: #000;
+  }
+
+  /* ── Overlay windows — all share the same full-screen container ── */
+  .win-overlay {
+    position: fixed; top: 0; left: 0; width: 100%;
+    height: calc(100vh - 32px);
+    height: calc(100dvh - 32px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 12px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.35s ease;
+    z-index: 10;
+  }
+  .win-overlay.active { opacity: 1; pointer-events: all; }
+
+  /* ── Win98 window chrome ── */
+  .win98 {
+    background: #c0c0c0;
+    border-top: 3px solid #fff; border-left: 3px solid #fff;
+    border-right: 3px solid #444; border-bottom: 3px solid #444;
+    box-shadow: 4px 4px 0 #000;
+  }
+  .win98-titlebar {
+    background: linear-gradient(90deg, #000080, #1084d0);
+    padding: 4px 6px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .win98-title {
+    color: #fff; font-size: 12px; font-weight: bold;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .win98-btns { display: flex; gap: 2px; }
+  .win98-btn {
+    width: 16px; height: 14px; background: #c0c0c0;
+    border-top: 2px solid #fff; border-left: 2px solid #fff;
+    border-right: 2px solid #444; border-bottom: 2px solid #444;
+    font-size: 10px; font-weight: bold;
+    display: flex; align-items: center; justify-content: center; color: #000;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ── AOL Connecting window ── */
+  #win-aol .win98 { width: 340px; max-width: 92vw; }
+  .aol-body { padding: 16px 18px 18px; }
+  .aol-logo-row { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
+  .aol-logo {
+    width: 56px; height: 56px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(135deg, #0000cc 0%, #4488ff 50%, #0000aa 100%);
+    display: flex; align-items: center; justify-content: center;
+    border-top: 2px solid #6688ff; border-left: 2px solid #6688ff;
+    border-right: 2px solid #000044; border-bottom: 2px solid #000044;
+  }
+  .aol-logo svg { width: 36px; height: 36px; }
+  .aol-name { color: #000080; font-size: 20px; font-family: 'Arial Black', Arial, sans-serif; font-weight: 900; letter-spacing: 2px; }
+  .aol-ver { color: #444; font-size: 11px; margin-top: 2px; }
+  .aol-msg { color: #000; font-size: 12px; margin-bottom: 6px; }
+  .aol-status { color: #000080; font-size: 12px; font-weight: bold; min-height: 16px; margin-bottom: 10px; }
+  .progress-bar {
+    background: #fff;
+    border-top: 2px solid #808080; border-left: 2px solid #808080;
+    border-right: 2px solid #fff; border-bottom: 2px solid #fff;
+    height: 18px; overflow: hidden; margin-bottom: 12px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: repeating-linear-gradient(90deg, #000080 0px, #000080 8px, #1084d0 8px, #1084d0 16px);
+    width: 0%;
+    animation: progressAnim 3.5s ease forwards;
+  }
+  @keyframes progressAnim {
+    0%{width:0%} 30%{width:25%} 60%{width:60%} 80%{width:80%} 100%{width:100%}
+  }
+  .aol-cancel {
+    display: block; background: #c0c0c0;
+    border-top: 2px solid #fff; border-left: 2px solid #fff;
+    border-right: 2px solid #444; border-bottom: 2px solid #444;
+    padding: 3px 20px; font-size: 12px; color: #000; margin: 0 auto; cursor: default;
+  }
+
+  /* ── Envelope window ── */
+  #win-envelope .win98 { width: 340px; max-width: 92vw; }
+  .env-body { padding: 16px 20px 14px; text-align: center; }
+  .env-title { color: #000080; font-family: 'Arial Black', Arial, sans-serif; font-size: 18px; font-weight: 900; margin-bottom: 4px; }
+  .env-sub { color: #333; font-size: 12px; margin-bottom: 14px; }
+  .envelope-wrapper { cursor: pointer; display: inline-block; transition: transform 0.2s ease; margin-bottom: 12px; }
+  .envelope-wrapper:hover { transform: scale(1.05) rotate(-1deg); }
+  .envelope-scene { perspective: 600px; width: 200px; height: 145px; margin: 0 auto; position: relative; }
+  .envelope-body {
+    width: 200px; height: 145px;
+    background: linear-gradient(180deg, #f5e6c8 0%, #edd9a3 100%);
+    border-radius: 4px 4px 10px 10px; position: relative;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4); overflow: hidden;
+  }
+  .envelope-left { position:absolute; bottom:0; left:0; width:0; height:0; border-style:solid; border-width:73px 0 0 100px; border-color:transparent transparent transparent #d4c080; }
+  .envelope-right { position:absolute; bottom:0; right:0; width:0; height:0; border-style:solid; border-width:73px 100px 0 0; border-color:transparent #d4c080 transparent transparent; }
+  .envelope-bottom { position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:0; height:0; border-style:solid; border-width:0 100px 73px 100px; border-color:transparent transparent #e8d090 transparent; }
+  .envelope-flap { position:absolute; top:0; left:0; width:200px; height:0; border-style:solid; border-width:80px 100px 0 100px; border-color:#c8b060 transparent transparent transparent; transform-origin:top center; transform-style:preserve-3d; transition:transform 0.6s ease; z-index:5; }
+  .envelope-heart { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); font-size:32px; z-index:3; animation:heartBeat 1.5s infinite; }
+  @keyframes heartBeat { 0%,100%{transform:translate(-50%,-50%) scale(1)} 50%{transform:translate(-50%,-50%) scale(1.15)} }
+  .click-hint { color: #000080; font-size: 12px; font-weight: bold; animation: blink 1.2s infinite; letter-spacing: 1px; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* ── Email window ── */
+  #win-email .win98 {
+    width: min(820px, 96vw);
+    max-height: calc(100vh - 56px);
+    max-height: calc(100dvh - 56px);
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .email-scroll {
+    overflow-y: auto;
+    flex: 1;
+  }
+  /* Win98 titlebar/toolbar already styled via .win98-titlebar */
+  .email-toolbar {
+    background: #c0c0c0;
+    border-top: 2px solid #fff; border-bottom: 2px solid #808080;
+    padding: 5px 10px; font-size: 12px; color: #000; flex-shrink: 0;
+  }
+  .email-header {
+    background: #e8e4d8; border-bottom: 2px solid #aaa;
+    padding: 14px 20px; font-family: 'Courier New', monospace; font-size: 13px; color: #333; line-height: 1.8;
+  }
+  .email-header .field { display: flex; gap: 8px; flex-wrap: wrap; }
+  .email-header .label { color: #000080; font-weight: bold; min-width: 70px; }
+  .email-header .subject-value { color: #880000; font-weight: bold; font-size: 15px; }
+  .email-body {
+    background: #faf8f2; padding: 24px 28px;
+    font-family: 'Courier New', monospace; font-size: 14px; line-height: 2;
+    color: #222; white-space: pre-wrap; word-break: break-word;
+  }
+  .email-salutation { color: #000080; font-size: 16px; font-weight: bold; }
+  .email-signature { color: #880000; font-style: italic; }
+  .email-divider { border: none; border-top: 2px dashed #b0a880; margin: 0 20px; }
+  .gifts-section { background: #f0ece0; padding: 20px; }
+  .gifts-header {
+    font-size: 12px; color: #555; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+    border-bottom: 1px solid #ccc; padding-bottom: 8px;
+  }
+  .gifts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+  .gift-card {
+    background: #fff; border: 2px solid #c8c0a0; border-radius: 4px; overflow: hidden;
+    box-shadow: 3px 3px 0 #b8b090; transition: transform 0.15s ease, box-shadow 0.15s ease;
+    position: relative;
+  }
+  .gift-card:hover { transform: translate(-2px,-2px); box-shadow: 5px 5px 0 #b8b090; }
+
+  /* Hover/tap note overlay — Win98 tooltip style */
+  .gift-note {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: #ffffcc;
+    border: 2px solid #000080;
+    padding: 12px 10px;
+    font-family: 'Arial', sans-serif; font-size: 12px; color: #000; line-height: 1.6;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 20;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    gap: 8px;
+  }
+  .gift-note-icon { font-size: 22px; }
+  /* hover (desktop) */
+  .gift-card:hover .gift-note { opacity: 1; }
+  /* tap (mobile) */
+  .gift-card.note-open .gift-note { opacity: 1; pointer-events: all; }
+  .gift-image-area {
+    height: 140px; display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #f8f4ec, #ede8d8);
+    border-bottom: 2px solid #c8c0a0; overflow: hidden;
+  }
+  .gift-image-area img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .gift-emoji-placeholder { font-size: 56px; }
+  .gift-info { padding: 10px 12px; }
+  .gift-name { font-size: 14px; color: #333; margin-bottom: 5px; font-weight: bold; font-family: 'Arial', sans-serif; }
+  .gift-arrival {
+    font-family: 'Courier New', monospace; font-size: 11px; color: #666;
+    background: #f0ece0; border: 1px solid #d4cdb0; border-radius: 3px;
+    padding: 2px 6px; display: inline-block;
+  }
+  .gift-arrival.birthday { color: #880000; background: #fff0f0; border-color: #ffaaaa; font-weight: bold; }
+  .email-footer {
+    background: #c0c0c0; border-top: 2px solid #fff;
+    padding: 5px 12px; font-size: 11px; color: #333; text-align: center; flex-shrink: 0;
+  }
+
+  @media (max-width: 600px) {
+    /* Hide desktop icons — they overlap the dialog on small screens */
+    #desktop-icons { display: none; }
+    .win-overlay { padding: 8px; }
+    .win98-btn { width: 22px; height: 20px; font-size: 12px; }
+    .email-body { padding: 16px; font-size: 12px; line-height: 1.8; }
+    .gifts-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+    .email-header { font-size: 12px; padding: 10px 14px; }
+    .env-title { font-size: 15px; }
+    /* Hint text for mobile */
+    .click-hint::after { content: ' (tap)'; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── Always-visible desktop layer (matches desktop.html) ── -->
+<div id="desktop-icons">
+  <div class="desk-icon" onclick="location.href='desktop.html'">
+    <div class="icon-img">&#128187;</div>
+    <div class="icon-label">My Computer</div>
+  </div>
+  <div class="desk-icon" onclick="location.href='YouveGotMail.html'">
+    <div class="icon-img">&#128231;</div>
+    <div class="icon-label">You've Got Mail</div>
+    <div class="icon-date">Jun 12 &#127874;<br>Claire's Birthday</div>
+  </div>
+  <div class="desk-icon" onclick="location.href='mail-piece.html'">
+    <div class="icon-badge-wrap">
+      <span class="icon-span">&#128236;</span>
+      <span class="badge">1</span>
+    </div>
+    <div class="icon-label">New Mail!</div>
+    <div class="icon-date">A little piece<br>of me &#10084;&#65039;</div>
+  </div>
+  <div class="desk-icon" onclick="location.href='desktop.html'">
+    <div class="icon-img">&#128203;</div>
+    <div class="icon-label">Notepad</div>
+  </div>
+  <div class="desk-icon">
+    <div class="icon-img">&#128465;&#65039;</div>
+    <div class="icon-label">Recycle Bin</div>
+  </div>
+</div>
+
+<div id="taskbar">
+  <div class="tb-start">&#127759; Start</div>
+  <div class="tb-task" id="tb-mail">&#128140; You've Got Mail!</div>
+  <div class="tb-clock" id="tb-clock">12:00 PM</div>
+</div>
+
+<!-- ── Window 1: AOL Connecting ── -->
+<div class="win-overlay active" id="win-aol">
+  <div class="win98">
+    <div class="win98-titlebar">
+      <div class="win98-title">
+        <svg width="14" height="14" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#0000cc"/><text x="50" y="66" text-anchor="middle" font-family="Arial Black" font-size="44" font-weight="900" fill="#ffdd00">A</text></svg>
+        America Online
+      </div>
+      <div class="win98-btns"><div class="win98-btn">&#8211;</div><div class="win98-btn">&#9633;</div><div class="win98-btn" onclick="location.href='desktop.html'">&#10005;</div></div>
+    </div>
+    <div class="aol-body">
+      <div class="aol-logo-row">
+        <div class="aol-logo">
+          <svg viewBox="0 0 100 100" fill="none"><circle cx="50" cy="50" r="45" fill="#0000cc"/><text x="50" y="63" text-anchor="middle" font-family="Arial Black" font-size="30" font-weight="900" fill="#ffdd00">AOL</text></svg>
+        </div>
+        <div>
+          <div class="aol-name">AMERICA ONLINE</div>
+          <div class="aol-ver">Version 5.0 Welcome!</div>
+        </div>
+      </div>
+      <div class="aol-msg">Establishing connection to America Online&trade;...</div>
+      <div class="aol-status" id="status-text">Dialing...</div>
+      <div class="progress-bar"><div class="progress-fill"></div></div>
+      <button class="aol-cancel">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── Window 2: Envelope ── -->
+<div class="win-overlay" id="win-envelope">
+  <div class="win98">
+    <div class="win98-titlebar">
+      <div class="win98-title">&#128140; You've Got Mail!</div>
+      <div class="win98-btns"><div class="win98-btn">&#8211;</div><div class="win98-btn">&#9633;</div><div class="win98-btn" onclick="location.href='desktop.html'">&#10005;</div></div>
+    </div>
+    <div class="env-body">
+      <div class="env-title">&#128140; You've Got Mail, Claire!</div>
+      <div class="env-sub">A special message is waiting for you</div>
+      <div class="envelope-wrapper" onclick="openEmail()" id="envelope">
+        <div class="envelope-scene">
+          <div class="envelope-body">
+            <div class="envelope-left"></div>
+            <div class="envelope-right"></div>
+            <div class="envelope-bottom"></div>
+            <div class="envelope-heart">&#10084;&#65039;</div>
+            <div class="envelope-flap" id="env-flap"></div>
+          </div>
+        </div>
+      </div>
+      <div class="click-hint">[ Click the envelope to open ]</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── Window 3: Email ── -->
+<div class="win-overlay" id="win-email">
+  <div class="win98">
+    <div class="win98-titlebar">
+      <div class="win98-title">&#128140; You've Got Mail! New Message from Christopher</div>
+      <div class="win98-btns"><div class="win98-btn">&#8211;</div><div class="win98-btn">&#9633;</div><div class="win98-btn" onclick="location.href='desktop.html'">&#10005;</div></div>
+    </div>
+    <div class="email-toolbar">&nbsp;&#128394;&nbsp;Reply &nbsp;&nbsp; &#9654;&nbsp;Forward &nbsp;&nbsp; &#128465;&nbsp;Delete &nbsp;&nbsp; &#9733;&nbsp;Keep</div>
+    <div class="email-scroll">
+      <div class="email-header">
+        <div class="field"><span class="label">From:</span><span>Christopher &lt;christopher&#64;youvegotmail.com&gt;</span></div>
+        <div class="field"><span class="label">To:</span><span>Claire &lt;claire&#64;youvegotmail.com&gt;</span></div>
+        <div class="field"><span class="label">Date:</span><span>June 12, 2026 Your Birthday &#127881;</span></div>
+        <div class="field"><span class="label">Subject:</span><span class="subject-value">Happy Birthday, Claire &#128149;</span></div>
+      </div>
+      <div class="email-body">
+<span class="email-salutation">Happy Birthday Claire :)</span>
+
+Sorry not everything is here on your birthday, but hope
+you can look forward to the bag still coming your way.
+I am so excited to spend time with you and celebrate you after work.
+Also sorry this was supposed to get sent out this morning with the
+flowers but Chris had some technical difficulties oops.
+
+You are so kind, sweet, funny and have the most
+beautiful soul. I pray that you have a great day, you deserve it!!!!
+
+I hope you have an absolutely amazing birthday and
+feel so seen today.
+
+<span class="email-signature">You are the best, can't wait to see you later today,
+&mdash; Christopher &#10084;</span>
+      </div>
+      <hr class="email-divider">
+      <div class="gifts-section">
+        <div class="gifts-header">
+          <span>&#128206;</span>
+          <strong>Attachments Your Birthday Gifts</strong>
+          <span>(5 items attached)</span>
+        </div>
+        <div class="gifts-grid">
+
+          <div class="gift-card">
+            <div class="gift-note"><div class="gift-note-icon">&#128091;</div>Sorry that the wrong thing came can&rsquo;t wait for the right sling bag to come in!!!</div>
+            <div class="gift-image-area"><span class="gift-emoji-placeholder">&#128091;</span></div>
+            <div class="gift-info">
+              <div class="gift-name">Sling Bag</div>
+              <div class="gift-arrival birthday">&#127874; Coming soon!</div>
+            </div>
+          </div>
+
+          <div class="gift-card">
+            <div class="gift-note"><div class="gift-note-icon">&#127826;</div>Fresh flowers delivered this morning! &#127881;</div>
+            <div class="gift-image-area"><span class="gift-emoji-placeholder">&#128144;</span></div>
+            <div class="gift-info">
+              <div class="gift-name">&#127826; Flowers</div>
+              <div class="gift-arrival birthday">&#10003; Delivered!</div>
+            </div>
+          </div>
+
+          <div class="gift-card">
+            <div class="gift-note"><div class="gift-note-icon">&#127907;</div>Hope you enjoy it! &#128149;</div>
+            <div class="gift-image-area"><span class="gift-emoji-placeholder">&#127907;</span></div>
+            <div class="gift-info">
+              <div class="gift-name">&#127907; Fishing Rod</div>
+              <div class="gift-arrival birthday">&#10003; Yesterday Night</div>
+            </div>
+          </div>
+
+          <div class="gift-card">
+            <div class="gift-note"><div class="gift-note-icon">&#127860;</div>Can&rsquo;t wait to take you to dinner tonight!!! &#10084;</div>
+            <div class="gift-image-area"><span class="gift-emoji-placeholder">&#127860;</span></div>
+            <div class="gift-info">
+              <div class="gift-name">&#127860; Dinner Tonight</div>
+              <div class="gift-arrival birthday">&#127874; Tonight!</div>
+            </div>
+          </div>
+
+          <div class="gift-card">
+            <div class="gift-note"><div class="gift-note-icon">&#10067;</div>The last surprise is small but I hope you like it &#128149;</div>
+            <div class="gift-image-area"><span class="gift-emoji-placeholder">&#10067;</span></div>
+            <div class="gift-info">
+              <div class="gift-name">&#127873; Last Gift</div>
+              <div class="gift-arrival birthday">&#128230; Coming soon!</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+      <div class="email-footer">You've Got Mail &copy; 2026 Made with &#10084; by Christopher for Claire</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Clock ──
+  function updateClock() {
+    const now = new Date();
+    let h = now.getHours(), m = now.getMinutes();
+    const ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12 || 12;
+    document.getElementById('tb-clock').textContent = h + ':' + String(m).padStart(2,'0') + ' ' + ampm;
+  }
+  updateClock();
+  setInterval(updateClock, 30000);
+
+  // ── Transition helper ── fade out old, fade in new
+  function showWindow(hideId, showId) {
+    const hide = document.getElementById(hideId);
+    const show = document.getElementById(showId);
+    hide.style.opacity = '0';
+    hide.style.pointerEvents = 'none';
+    setTimeout(() => {
+      hide.classList.remove('active');
+      show.classList.add('active');
+    }, 350);
+  }
+
+  // ── AOL splash sequence ──
+  const statuses = [
+    { text: 'Dialing...', delay: 0 },
+    { text: 'Connecting to America Online\u2122...', delay: 900 },
+    { text: 'Verifying username...', delay: 1900 },
+    { text: 'Checking for new mail...', delay: 2800 },
+    { text: 'You\u2019ve got mail! \u2764\ufe0f', delay: 3400 },
+  ];
+  const statusEl = document.getElementById('status-text');
+  statuses.forEach(({ text, delay }) => setTimeout(() => { statusEl.textContent = text; }, delay));
+
+  setTimeout(() => {
+    document.getElementById('tb-mail').classList.add('visible');
+    showWindow('win-aol', 'win-envelope');
+  }, 4400);
+
+  // ── Open email ──
+  function openEmail() {
+    const flap = document.getElementById('env-flap');
+    flap.style.transform = 'rotateX(-160deg)';
+    setTimeout(() => showWindow('win-envelope', 'win-email'), 550);
+  }
+</script>
+</body>
+</html>
