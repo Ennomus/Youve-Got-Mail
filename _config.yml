@@ -1,0 +1,11 @@
+# ── GitHub Pages configuration ──
+title: YouveGotMail
+description: You've Got Mail — a little piece of me, on my way to you ♥
+
+# Keep folders with images/songs in the published site
+include:
+  - Img
+  - song
+
+# Nothing here needs Jekyll processing — just serve the static files
+plugins: []
